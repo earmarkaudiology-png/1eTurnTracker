@@ -10,7 +10,7 @@
 var TurnMarker = TurnMarker || (function(){
     "use strict";
     
-    var version = '1.4.1-1e-turn-segments',
+    var version = '1.4.1-1e-round-segments',
         lastUpdate = 1774675200,
         schemaVersion = 2.0,
         active = false,
@@ -61,7 +61,7 @@ var TurnMarker = TurnMarker || (function(){
                         announcePlayerInTurnAnnounceSize: '100%',
                         autoPull: 'none',
                         autoskipHidden: true,
-                        tokenName: 'Turn',
+                        tokenName: 'Round',
                         tokenURL: 'https://s3.amazonaws.com/files.d20.io/images/4095816/086YSl3v0Kz3SlDAu245Vg/thumb.png?1400535580',
                         playAnimations: false,
                         rotation: false,
@@ -108,7 +108,7 @@ var TurnMarker = TurnMarker || (function(){
     },
     setMarkerState = function(marker, round, segment){
         marker.set({
-            name: 'Turn '+round+' | Segment '+segment+'/'+getSegmentMax(),
+            name: 'Round '+round+' | Segment '+segment+'/'+getSegmentMax(),
             bar2_value: round,
             bar3_value: segment
         });
@@ -133,12 +133,12 @@ var TurnMarker = TurnMarker || (function(){
             '/w "'+who+'" '+
 '<div style="border: 1px solid black; background-color: white; padding: 3px 3px;">'+
     '<div style="font-weight: bold; border-bottom: 1px solid black;font-size: 130%;">'+
-        'TurnMarker v'+version+' (1E Segments)'+
+        'TurnMarker v'+version+' (1E/2E Round Segments)'+
     '</div>'+
-    '<div style="padding:4px 0;"><b>Current:</b> Turn '+round+' | Segment '+segment+'/'+segmentMax+'</div>'+
+    '<div style="padding:4px 0;"><b>Current:</b> Round '+round+' | Segment '+segment+'/'+segmentMax+'</div>'+
     '<b>Commands</b>'+
     '<div style="padding-left:10px;"><b><span style="font-family: serif;">!tm reset &lbrack;round&rbrack; &lbrack;segment&rbrack;</span></b>'+ 
-        '<div style="padding-left: 10px;padding-right:20px">Resets the tracker to the supplied round and segment. Defaults to Turn 1, Segment 1.</div>'+
+        '<div style="padding-left: 10px;padding-right:20px">Resets the tracker to the supplied round and segment. Defaults to Round 1, Segment 1.</div>'+
     '</div>'+
     '<div style="padding-left:10px;"><b><span style="font-family: serif;">!tm segments &lt;6|10&gt;</span></b>'+ 
         '<div style="padding-left: 10px;padding-right:20px">Sets the segment ceiling used in the marker display.</div>'+
@@ -153,13 +153,13 @@ var TurnMarker = TurnMarker || (function(){
         '<div style="padding-left: 10px;padding-right:20px">Modes: '+_.keys(autoPullOptions).join(', ')+'</div>'+
     '</div>'+
     '<div style="padding-left:10px;"><b><span style="font-family: serif;">!eot</span></b>'+ 
-        '<div style="padding-left: 10px;padding-right:20px">Advance to the next turn. If the marker reaches the top, the segment/turn advances and the marker stays there until the next advance.</div>'+
+        '<div style="padding-left: 10px;padding-right:20px">Advance to the next entry. If the marker reaches the top, the segment/round advances and the marker stays there until the next advance.</div>'+
     '</div>'+
     '<div style="padding-left:10px;"><b><span style="font-family: serif;">!pot</span></b>'+ 
         '<div style="padding-left: 10px;padding-right:20px">Back up to the previous turn.</div>'+
     '</div>'+
     '<hr />'+
-    '<div><b>How segments work in this build:</b> the marker advances <b>segments first</b>. Each pass to the marker advances the segment by 1. When the segment would go past the configured maximum, it resets to 1 and the turn increases by 1. The marker stays on top until the next advance, so you can reroll initiative before the next segment/turn begins.</div>'+
+    '<div><b>How segments work in this build:</b> the marker advances <b>segments first</b>. Each pass to the marker advances the segment by 1. When the segment would go past the configured maximum, it resets to 1 and the round increases by 1. The marker stays on top until the next advance, so you can reroll initiative before the next segment/round begins.</div>'+
 '</div>'
             );
     },
@@ -188,7 +188,7 @@ var TurnMarker = TurnMarker || (function(){
                             var roundValue = Math.max(1, parseInt(tokens[1],10) || 1);
                             var segmentValue = clampSegment(tokens[2]);
                             setMarkerState(marker, roundValue, segmentValue);
-                            sendChat('','/w "'+who+'" <b>Tracker</b> is reset to <b>Turn '+roundValue+' | Segment '+segmentValue+'/'+getSegmentMax()+'</b>.');
+                            sendChat('','/w "'+who+'" <b>Tracker</b> is reset to <b>Round '+roundValue+' | Segment '+segmentValue+'/'+getSegmentMax()+'</b>.');
                             refreshMarkerStateFromTurnOrder();
                             break;
 
@@ -384,7 +384,7 @@ var TurnMarker = TurnMarker || (function(){
 
         if (marker === undefined || marker === null) {
             marker = createObj('graphic', {
-                name: 'Turn 1 | Segment 1/'+getSegmentMax(),
+                name: 'Round 1 | Segment 1/'+getSegmentMax(),
                 pageid: Campaign().get("playerpageid"),
                 layer: 'gmlayer',
                 imgsrc: state.TurnMarker.tokenURL,
@@ -521,10 +521,10 @@ var TurnMarker = TurnMarker || (function(){
                     'padding: 5px 5px;'+
                 "'>"+
                     "<img src='"+state.TurnMarker.tokenURL+"' style='width:20px; height:20px; padding: 0px 5px;' />"+
-                    "Turn "+ round +
+                    "Round "+ round +
                     "<img src='"+state.TurnMarker.tokenURL+"' style='width:20px; height:20px; padding: 0px 5px;' />"+
                 "</div>"+
-                '<a style="position:relative;z-index:10000; top:-1em; float: right;font-size: .6em; color: white; border: 1px solid #cccccc; border-radius: 1em; margin: 0 .1em; font-weight: bold; padding: .1em .4em;" href="!tm reset ?{Turn number|1} ?{Segment number|1}">Reset &'+'#x21ba;</a>'
+                '<a style="position:relative;z-index:10000; top:-1em; float: right;font-size: .6em; color: white; border: 1px solid #cccccc; border-radius: 1em; margin: 0 .1em; font-weight: bold; padding: .1em .4em;" href="!tm reset ?{Round number|1} ?{Segment number|1}">Reset &'+'#x21ba;</a>'
             );
         }
     },
